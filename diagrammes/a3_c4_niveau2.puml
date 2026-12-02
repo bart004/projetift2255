@@ -1,0 +1,30 @@
+@startuml a3_c4_niveau2
+!include <C4/C4_Container>
+skinparam dpi 150
+LAYOUT_WITH_LEGEND()
+title A3 – C4 niveau 2 : conteneurs de la Plateforme de planification des études
+
+Person(etu, "Étudiant")
+Person(con, "Conseiller")
+Person(pro, "Professeur")
+Person(org, "Laboratoire/Organisation")
+Person(reg, "Registrariat")
+
+System_Boundary(sys, "Plateforme de planification des études") {
+  Container(web, "Application web", "TypeScript, React", "Interface propre à chaque rôle : plan et contraintes, demandes, historique, règles, alertes")
+  Container(api, "Serveur d'application", "Java 17, Javalin", "Applique les règles, valide toute écriture, gère les statuts, échéances et relances des demandes, importe le catalogue Planifium")
+  ContainerDb(db, "Stockage des données", "Fichiers JSON", "Règles des programmes, activités encadrées, étudiants, plans, demandes, alertes, copie du catalogue Planifium")
+}
+
+System_Ext(planifium, "Planifium", "Catalogue officiel du DIRO : cours, préalables, horaires, programmes et blocs")
+
+Rel(etu, web, "Planifie, abandonne, demande, consulte", "HTTPS")
+Rel(con, web, "Consulte règles et plans non conformes", "HTTPS")
+Rel(pro, web, "Publie ses projets, configure, répond", "HTTPS")
+Rel(org, web, "Publie des places, répond", "HTTPS")
+Rel(reg, web, "Définit les règles", "HTTPS")
+
+Rel(web, api, "Envoie les actions et reçoit contraintes, résultats et alertes", "JSON sur HTTPS (API REST)")
+Rel(api, db, "Lit et écrit les données validées", "lecture/écriture de fichiers")
+Rel(api, planifium, "Lit cours, préalables, horaires et blocs", "JSON sur HTTPS (API REST), lecture seule")
+@enduml

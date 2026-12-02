@@ -1,0 +1,56 @@
+@startuml b1_c4_niveau3
+!include <C4/C4_Component>
+skinparam dpi 150
+LAYOUT_WITH_LEGEND()
+title B1 – C4 niveau 3 : composants du Serveur d'application
+
+Container(web, "Application web", "TypeScript, React", "Interface propre à chaque rôle")
+ContainerDb(db, "Stockage des données", "Fichiers JSON", "Règles, activités encadrées, étudiants, plans, demandes, alertes, copie du catalogue")
+System_Ext(planifium, "Planifium", "Catalogue officiel du DIRO (API REST)")
+
+Container_Boundary(api, "Serveur d'application (Java 17, Javalin)") {
+  Component(plan, "Planificateur de session", "service", "Construit le plan d'un trimestre, tient à jour sa cible de crédits, sa charge estimée et sa progression ; traite les abandons")
+  Component(ech, "Surveillant d'échéances", "service", "Repère les demandes échues, les échéances proches et les étudiants à risque")
+  Component(dem, "Gestionnaire de demandes", "service", "Fait vivre une demande ou une candidature de sa création à la réponse ou à son expiration, en appliquant plafond, relance et capacité")
+  Component(valc, "Validateur de contraintes", "service et règles", "Évalue un plan, un choix ou une demande contre les règles et retourne, pour chaque règle, un état, un texte et une raison")
+  Component(alr, "Gestionnaire d'alertes", "service", "Crée les alertes de chaque acteur et ne retient que celles qui concernent ce qu'il suit")
+  Component(ref, "Référentiel", "service", "Tient les données de référence : règles des programmes (internes), cours, offres et blocs (Planifium), activités encadrées")
+  Component(vald, "Validateur de données saisies", "service", "Vérifie qu'une donnée saisie par un professeur, une organisation ou le registrariat est complète et cohérente avant son écriture")
+  Component(cli, "Client Planifium", "adaptateur de source externe", "Interroge Planifium, traduit son JSON (préalables « all »/« any », sections, séances, blocs) en objets du domaine ; se replie sur la dernière copie valide si Planifium ne répond pas")
+  Component(acc, "Accès aux données", "adaptateur de source", "Isole le serveur du format des fichiers JSON : lit, écrit et signale les données manquantes ou invalides")
+}
+
+Rel(web, plan, "Envoie choix de sections, cible de crédits et abandons ; reçoit plan et contraintes", "JSON/HTTPS")
+Rel(web, ech, "Récupère échéances et étudiants à risque", "JSON/HTTPS")
+Rel(web, dem, "Envoie demandes, candidatures et réponses ; reçoit l'historique", "JSON/HTTPS")
+Rel(web, valc, "Récupère les plans non conformes avec le code de chaque règle violée", "JSON/HTTPS")
+Rel(web, alr, "Récupère les alertes de l'acteur", "JSON/HTTPS")
+Rel(web, ref, "Envoie règles, projets et places saisis ; reçoit catalogue et règles", "JSON/HTTPS")
+
+Rel(plan, ech, "Demande les échéances du trimestre (dont l'abandon)", "appel de fonction")
+Rel(plan, valc, "Soumet le plan ou le choix ; reçoit état, texte et raison par contrainte", "appel de fonction")
+Rel(plan, ref, "Lit les règles du programme et les offres du trimestre", "appel de fonction")
+Rel(plan, acc, "Lit et enregistre le plan", "appel de fonction")
+
+Rel(ech, dem, "Déclenche l'expiration des demandes échues", "appel de fonction")
+Rel(ech, alr, "Signale les rappels à 7 jours", "appel de fonction")
+Rel(ech, acc, "Lit le calendrier et les plans", "appel de fonction")
+
+Rel(dem, valc, "Soumet la demande ; reçoit les contraintes non respectées", "appel de fonction")
+Rel(dem, ref, "Lit l'activité, la capacité et le délai de l'encadrant", "appel de fonction")
+Rel(dem, alr, "Signale demande reçue, réponse ou expiration", "appel de fonction")
+Rel(dem, acc, "Lit et enregistre demandes et statuts", "appel de fonction")
+
+Rel(valc, ref, "Lit les règles, les préalables et les blocs", "appel de fonction")
+Rel(valc, acc, "Lit les plans enregistrés", "appel de fonction")
+
+Rel(ref, cli, "Demande cours, offres d'un trimestre et blocs", "appel de fonction")
+Rel(ref, vald, "Soumet les données saisies ; reçoit la liste des erreurs", "appel de fonction")
+Rel(ref, acc, "Lit et enregistre règles et activités encadrées", "appel de fonction")
+
+Rel(cli, planifium, "GET /courses, /courses/{sigle}, /programs", "JSON sur HTTPS, délai max. 10 s")
+Rel(cli, acc, "Lit et remplace la copie du catalogue", "appel de fonction")
+
+Rel(alr, acc, "Lit et enregistre les alertes", "appel de fonction")
+Rel(acc, db, "Lit et écrit les fichiers JSON", "lecture/écriture de fichiers")
+@enduml

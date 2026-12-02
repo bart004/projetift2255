@@ -1,0 +1,33 @@
+@startuml a3_c4_niveau1
+!include <C4/C4_Context>
+skinparam dpi 150
+LAYOUT_WITH_LEGEND()
+title A3 – C4 niveau 1 : contexte du système
+
+Person(etu, "Étudiant", "Planifie sa session et postule à des activités")
+Person(con, "Conseiller", "Conseille les étudiants au nom du conseil de programme")
+Person(pro, "Professeur", "Encadre des étudiants (projets, séminaires)")
+Person(org, "Laboratoire/Organisation", "Offre des places de stage et sélectionne des candidats")
+Person(reg, "Registrariat", "Gère les règles des programmes")
+
+System(sys, "Plateforme de planification des études", "Aide chaque acteur à décider plus tôt, avec une meilleure information, en validant les choix de cours contre les règles du programme")
+
+System_Ext(planifium, "Planifium", "Service du DIRO hors de notre contrôle : catalogue officiel des cours, préalables, horaires par trimestre, programmes et blocs")
+
+Rel(etu, sys, "Planifie sa session, abandonne un cours, envoie et relance des demandes", "navigateur web (HTTPS)")
+Rel(sys, etu, "Affiche contraintes, motifs de refus, historique, rappels d'échéance", "page web et alertes dans l'application")
+
+Rel(pro, sys, "Publie ses projets, fixe capacité et délai de réponse, répond aux demandes", "navigateur web (HTTPS)")
+Rel(sys, pro, "Transmet les demandes reçues avec profil et historique", "alertes dans l'application")
+
+Rel(org, sys, "Publie des places de stage, répond aux candidatures", "navigateur web (HTTPS)")
+Rel(sys, org, "Transmet les candidatures reçues", "alertes dans l'application")
+
+Rel(reg, sys, "Définit les règles des programmes", "navigateur web (HTTPS)")
+Rel(sys, reg, "Liste les étudiants dont une échéance approche", "page web")
+
+Rel(con, sys, "Consulte les règles et les cours pertinents", "navigateur web (HTTPS)")
+Rel(sys, con, "Liste les plans non conformes avec le code de règle", "page web")
+
+Rel(sys, planifium, "Lit cours, préalables, horaires d'un trimestre et blocs de programme", "API REST, JSON sur HTTPS, lecture seule")
+@enduml

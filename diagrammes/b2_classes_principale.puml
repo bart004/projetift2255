@@ -1,0 +1,258 @@
+@startuml b2_classes_principale
+skinparam dpi 150
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #E3F0FF
+  BorderColor #5B7BB5
+  BackgroundColor<<service>> #FFF0D6
+  BorderColor<<service>> #C9A04E
+  BackgroundColor<<adaptateur de source>> #FFF0D6
+  BorderColor<<adaptateur de source>> #C9A04E
+  BackgroundColor<<adaptateur de source externe>> #FFE0C2
+  BorderColor<<adaptateur de source externe>> #C9702E
+  BackgroundColor<<règle>> #FFF0D6
+  BorderColor<<règle>> #C9A04E
+  BackgroundColor<<interface>> #FFF0D6
+  BorderColor<<interface>> #C9A04E
+}
+hide empty members
+title B2 – Diagramme de classes (vue principale)
+
+' ===================== Services et adaptateurs =====================
+class ServiceDemandes <<service>> {
+  -plafondEnAttente: int = 3
+  -fenêtreDeRelanceHeures: int = 24
+  +envoyer(étudiant: Étudiant, activité: Activité, maintenant: Date): Demande
+  +accepter(demande: Demande, maintenant: Date): Demande
+  +refuser(demande: Demande, motif: MotifRefus, maintenant: Date): Demande
+  +expirer(maintenant: Date): Demande[*]
+  +historique(étudiant: Étudiant): Demande[*]
+}
+
+class ServiceValidation <<service>> {
+  +valider(plan: PlanDeSession): RésultatContrainte[*]
+  +validerChoix(plan: PlanDeSession, choix: Section): RésultatContrainte[*]
+  +validerDemande(étudiant: Étudiant, activité: Activité): RésultatContrainte[*]
+  +plansNonConformes(trimestre: Trimestre): PlanDeSession[*]
+}
+
+class DépôtDonnées <<adaptateur de source>> {
+  -dossier: String
+  +chargerProgramme(code: String): Programme
+  +chargerActivitésEncadrées(): ActivitéEncadrée[*]
+  +chargerDemandes(matricule: String): Demande[*]
+  +chargerPlans(trimestre: Trimestre): PlanDeSession[*]
+  +enregistrerDemande(demande: Demande): void
+  +enregistrerPlan(plan: PlanDeSession): void
+  +lireCopieCatalogue(): String
+  +remplacerCopieCatalogue(json: String, le: Date): void
+}
+
+class ClientPlanifium <<adaptateur de source externe>> {
+  -urlBase: String = "https://planifium-api.onrender.com/api/v1"
+  -délaiMaxSecondes: int = 10
+  +chercherCours(sigle: String): Cours
+  +offresDuTrimestre(t: Trimestre, sigles: String[*]): OffreDeCours[*]
+  +blocsDuProgramme(code: String): BlocDeCours[*]
+  -traduirePréalables(requirements: JSON): ConditionPréalable
+}
+
+' ===================== Règles =====================
+interface RègleProgramme <<interface>> {
+  +code(): String
+  +évaluer(plan: PlanDeSession): RésultatContrainte
+}
+class RègleCrédits <<règle>> {
+  +évaluer(plan: PlanDeSession): RésultatContrainte
+}
+class RèglePréalables <<règle>> {
+  +évaluer(plan: PlanDeSession): RésultatContrainte
+}
+class RègleBlocs <<règle>> {
+  +évaluer(plan: PlanDeSession): RésultatContrainte
+}
+
+' ===================== Domaine =====================
+class Étudiant {
+  -matricule: String
+  -statut: StatutÉtudiant
+  -intérêts: String[0..*]
+  +aRéussi(cours: Cours): boolean
+  +coursRéussis(): Cours[*]
+  .. Conservation ..
+  serveur : etudiants.json
+}
+
+class CoursSuivi {
+  -trimestre: Trimestre
+  -résultat: RésultatCours
+  .. Conservation ..
+  serveur : etudiants.json (dans Étudiant)
+}
+
+class PlanDeSession {
+  -trimestre: Trimestre
+  -cibleDeCrédits: int
+  -plafondDeChargeHeures: int
+  -statut: StatutPlan
+  +totalCrédits(): int
+  +chargeHebdomadaire(): double
+  +retirer(cours: Cours, aujourdhui: Date): void
+  .. Conservation ..
+  serveur : plans.json
+}
+
+abstract class Activité {
+  -id: String
+  -titre: String
+  -crédits: int
+  -source: String
+}
+
+class Cours {
+  -reconnuDIRO: boolean
+  +préalablesManquants(réussis: Cours[*]): Cours[*]
+  +offre(t: Trimestre): OffreDeCours [0..1]
+  .. Conservation ..
+  Planifium ; copie : catalogue_planifium.json
+}
+
+class OffreDeCours {
+  -trimestre: Trimestre
+  -statut: StatutActivité
+  -miseÀJourLe: Date
+  .. Conservation ..
+  Planifium ; copie : catalogue_planifium.json
+}
+
+class Section {
+  -code: String
+  -capacité: int
+  -inscrits: int
+  -créneaux: Créneau[0..*]
+  +chevauche(autre: Section): Créneau[0..*]
+  +estComplète(): boolean
+}
+
+abstract class ConditionPréalable {
+  +estSatisfaite(réussis: Cours[*]): boolean
+  +manquants(réussis: Cours[*]): Cours[*]
+}
+class PréalableCours {
+  +estSatisfaite(réussis: Cours[*]): boolean
+}
+class PréalableComposé {
+  -opérateur: OpérateurLogique
+  +estSatisfaite(réussis: Cours[*]): boolean
+}
+
+class ActivitéEncadrée {
+  -type: TypeActivité
+  -statut: StatutActivité
+  -capacité: int
+  -critères: String[0..*]
+  -échéanceCandidature: Date [0..1]
+  +estOuverte(): boolean
+  .. Conservation ..
+  serveur : activites.json
+}
+
+class Encadrant {
+  -id: String
+  -nom: String
+  -type: TypeEncadrant
+  -capacité: int
+  -délaiDeRéponseHeures: int
+  +échéanceDepuis(envoi: Date): Date
+  .. Conservation ..
+  serveur : encadrants.json
+}
+
+class Demande {
+  -id: String
+  -crééeLe: Date
+  -échéance: Date
+  -statut: StatutDemande
+  -motifDeRefus: MotifRefus [0..1]
+  -estRelance: boolean
+  +estExpirée(maintenant: Date): boolean
+  .. Conservation ..
+  serveur : demandes.json
+}
+
+class Programme {
+  -code: String
+  -nom: String
+  -créditsMinParSession: int
+  -créditsMaxRégulier: int
+  -créditsMaxÉchange: int
+  -coursReconnusMin: int
+  -source: String
+  -àValider: boolean
+  +limiteDeCrédits(statut: StatutÉtudiant): int
+  .. Conservation ..
+  règles : programmes.json ; blocs : Planifium
+}
+
+class BlocDeCours {
+  -id: String
+  -nom: String
+  -type: TypeBloc
+  -créditsMin: int
+  -créditsMax: int
+  +coursManquants(réussis: Cours[*]): Cours[*]
+}
+
+' ===================== Relations =====================
+Activité <|-- Cours
+Activité <|-- ActivitéEncadrée
+
+Cours "1" *-- "0..*" OffreDeCours : est offert >
+OffreDeCours "1" *-- "1..*" Section : comprend >
+
+Cours "1" o-- "0..1" ConditionPréalable : préalable >
+ConditionPréalable <|-- PréalableCours
+ConditionPréalable <|-- PréalableComposé
+PréalableComposé "1" *-- "1..*" ConditionPréalable : enfants >
+PréalableCours "0..*" --> "1" Cours : exige >
+
+Étudiant "1" *-- "0..*" CoursSuivi : historique >
+CoursSuivi "0..*" --> "1" Cours : porte sur >
+Étudiant "0..*" -- "1" Programme : inscrit à >
+
+PlanDeSession "0..*" -- "1" Étudiant : planifié par >
+PlanDeSession "0..*" --> "0..*" Section : sections choisies >
+PlanDeSession "0..*" --> "0..*" ActivitéEncadrée : inclut >
+
+Programme "1" *-- "0..*" BlocDeCours : comprend >
+BlocDeCours "0..*" --> "1..*" Cours : exige >
+
+Demande "0..*" -- "1" Étudiant : envoyée par >
+Demande "0..*" --> "1" Activité : vise >
+Activité "0..*" --> "0..1" Encadrant : encadrée par >
+
+ServiceDemandes ..> DépôtDonnées : utilise
+ServiceDemandes ..> ServiceValidation : utilise
+ServiceValidation "1" o-- "1..*" RègleProgramme : applique
+RègleCrédits ..|> RègleProgramme
+RèglePréalables ..|> RègleProgramme
+RègleBlocs ..|> RègleProgramme
+RèglePréalables ..> ConditionPréalable : évalue
+RègleBlocs ..> BlocDeCours : lit
+RègleCrédits ..> Programme : lit le plafond
+
+DépôtDonnées ..> Demande : construit
+DépôtDonnées ..> Programme : construit
+ClientPlanifium ..> Cours : construit
+ClientPlanifium ..> OffreDeCours : construit
+ClientPlanifium ..> BlocDeCours : construit
+ClientPlanifium ..> DépôtDonnées : copie locale
+
+legend bottom
+Bleu : concept du domaine universitaire.  Orange : classe de conception, absente du modèle du domaine.
+Orange foncé : adaptateur vers une source que nous ne contrôlons pas (Planifium).
+Cours, OffreDeCours, Section, ConditionPréalable et BlocDeCours viennent de Planifium ;
+le reste est saisi dans la plateforme. Section « Conservation » : où l'objet est gardé d'une visite à l'autre.
+Énumérations, types de valeur (Trimestre, Créneau…) et classes complémentaires : voir l'annexe.
+endlegend
+@enduml

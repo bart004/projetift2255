@@ -1,0 +1,208 @@
+@startuml b2_classes_annexe
+skinparam dpi 130
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #E3F0FF
+  BorderColor #5B7BB5
+  BackgroundColor<<service>> #FFF0D6
+  BorderColor<<service>> #C9A04E
+  BackgroundColor<<règle>> #FFF0D6
+  BorderColor<<règle>> #C9A04E
+  BackgroundColor<<valeur>> #FFF0D6
+  BorderColor<<valeur>> #C9A04E
+  BackgroundColor<<interface>> #FFF0D6
+  BorderColor<<interface>> #C9A04E
+  BackgroundColor<<enum>> #F2F2F2
+  BorderColor<<enum>> #888888
+}
+hide empty members
+title B2 – Annexe : classes complémentaires et énumérations
+
+class ServicePlanification <<service>> {
+  +créerPlan(étudiant: Étudiant, trimestre: Trimestre): PlanDeSession
+  +ajouterSection(plan: PlanDeSession, section: Section): RésultatContrainte[*]
+  +abandonnerCours(plan: PlanDeSession, cours: Cours, aujourdhui: Date, confirmé: boolean): RésultatContrainte[*]
+  +changerStatut(plan: PlanDeSession, statut: StatutPlan, demandeur: Rôle): RésultatContrainte
+  +enregistrer(plan: PlanDeSession): void
+}
+class ServiceRéférentiel <<service>> {
+  +trouverProgramme(code: String): Programme
+  +offresDuTrimestre(t: Trimestre): OffreDeCours[*]
+  +listerActivités(type: TypeActivité): Activité[*]
+  +définirProgramme(programme: Programme): ErreurDeSaisie[*]
+  +publierActivité(activité: ActivitéEncadrée): ErreurDeSaisie[*]
+}
+class ServiceÉchéances <<service>> {
+  +échéancesDuTrimestre(t: Trimestre): Échéance[*]
+  +rappelsÀÉmettre(aujourdhui: Date): Échéance[*]
+  +étudiantsÀRisque(aujourdhui: Date): Étudiant[*]
+}
+class ServiceAlertes <<service>> {
+  +notifier(demande: Demande, message: String): Alerte
+  +rappeler(étudiant: Étudiant, échéance: Échéance): Alerte
+  +signalerComplet(activité: Activité, demandes: Demande[*]): Alerte[*]
+  +alertesPour(destinataire: String): Alerte[*]
+}
+class ValidateurDeDonnées <<service>> {
+  +validerProgramme(programme: Programme): ErreurDeSaisie[*]
+  +validerActivité(activité: ActivitéEncadrée): ErreurDeSaisie[*]
+}
+class RègleChevauchement <<règle>> {
+  +évaluer(plan: PlanDeSession): RésultatContrainte
+}
+class RègleCoursReconnus <<règle>> {
+  +évaluer(plan: PlanDeSession): RésultatContrainte
+}
+interface RègleProgramme <<interface>> {
+  +code(): String
+  +évaluer(plan: PlanDeSession): RésultatContrainte
+}
+
+class Trimestre <<valeur>> {
+  -saison: Saison
+  -année: int
+  +code(): String
+}
+class Créneau <<valeur>> {
+  -jour: int
+  -débutMinutes: int
+  -finMinutes: int
+  -type: String
+  +chevauche(autre: Créneau): boolean
+}
+class ErreurDeSaisie <<valeur>> {
+  -champ: String
+  -message: String
+}
+class RésultatContrainte <<valeur>> {
+  -code: String
+  -état: ÉtatContrainte
+  -texte: String
+  -raison: String
+}
+class Alerte <<valeur>> {
+  -destinataire: String
+  -message: String
+  -crééeLe: Date
+  -lue: boolean
+  .. Conservation ..
+  serveur : alertes.json
+}
+class Échéance {
+  -type: TypeÉchéance
+  -date: Date
+  -trimestre: Trimestre
+  .. Conservation ..
+  serveur : calendrier.json
+}
+
+package "Énumérations" <<Rectangle>> {
+enum Saison <<enum>> {
+  AUTOMNE
+  HIVER
+  ÉTÉ
+}
+enum StatutÉtudiant <<enum>> {
+  RÉGULIER
+  ÉCHANGE
+}
+enum StatutPlan <<enum>> {
+  BROUILLON
+  ENREGISTRÉ
+  À_APPROUVER
+  APPROUVÉ
+}
+enum StatutDemande <<enum>> {
+  EN_ATTENTE
+  ACCEPTÉE
+  REFUSÉE
+  EXPIRÉE
+}
+enum TypeActivité <<enum>> {
+  PROJET
+  STAGE
+  SÉMINAIRE
+  PLACE_LABO
+}
+enum StatutActivité <<enum>> {
+  OUVERT
+  COMPLET
+  À_VENIR
+}
+enum TypeÉchéance <<enum>> {
+  AJOUT
+  ANNULATION
+  ABANDON
+}
+enum ÉtatContrainte <<enum>> {
+  RESPECTÉ
+  ATTENTION
+  BLOQUANT
+}
+enum OpérateurLogique <<enum>> {
+  ET
+  OU
+}
+enum RésultatCours <<enum>> {
+  RÉUSSI
+  ÉCHEC
+  ABANDON
+  EN_COURS
+}
+enum TypeEncadrant <<enum>> {
+  PROFESSEUR
+  ORGANISATION
+}
+enum TypeBloc <<enum>> {
+  OBLIGATOIRE
+  OPTION
+  CHOIX
+}
+enum Rôle <<enum>> {
+  ÉTUDIANT
+  CONSEILLER
+  RESPONSABLE_ÉCHANGES
+  PROFESSEUR
+  ORGANISATION
+  REGISTRARIAT
+}
+enum MotifRefus <<enum>> {
+  CAPACITÉ_ATTEINTE
+  PROFIL_NON_ADAPTÉ
+  PRÉALABLES_INSUFFISANTS
+}
+}
+
+
+' disposition des énumérations en grille
+Saison -[hidden]down- StatutActivité
+StatutÉtudiant -[hidden]down- TypeÉchéance
+StatutPlan -[hidden]down- ÉtatContrainte
+StatutDemande -[hidden]down- OpérateurLogique
+TypeActivité -[hidden]down- RésultatCours
+StatutActivité -[hidden]down- TypeEncadrant
+TypeÉchéance -[hidden]down- TypeBloc
+ÉtatContrainte -[hidden]down- Rôle
+OpérateurLogique -[hidden]down- MotifRefus
+
+ServicePlanification -[hidden]down- ServiceÉchéances
+ServiceÉchéances -[hidden]down- ServiceAlertes
+ServiceRéférentiel ..> ValidateurDeDonnées : utilise
+ValidateurDeDonnées ..> ErreurDeSaisie : produit
+ServiceÉchéances "1" -- "0..*" Échéance : calcule
+ServiceAlertes "1" -- "0..*" Alerte : crée
+RègleChevauchement ..|> RègleProgramme
+RègleCoursReconnus ..|> RègleProgramme
+RègleChevauchement ..> Créneau : compare
+RègleProgramme ..> RésultatContrainte : retourne
+RésultatContrainte --> ÉtatContrainte
+Échéance --> TypeÉchéance
+Trimestre --> Saison
+
+legend bottom
+Bleu : concept du domaine.  Orange : conception.  Gris : énumérations.
+Trimestre remplace l'ancienne énumération Session : un trimestre est une saison et une année (code Planifium « A25 »).
+Créneau est tiré des séances (meetings) d'une Section Planifium : jour, début, fin, type (TH, TP).
+RésultatContrainte et ErreurDeSaisie ne sont pas conservés : ils sont recalculés ou retournés.
+endlegend
+@enduml
