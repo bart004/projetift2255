@@ -1,0 +1,8 @@
+[
+  { "type" : "ANNULATION", "date" : "2027-01-13T23:59:00Z", "session" : "HIVER" },
+  { "type" : "AJOUT",      "date" : "2027-01-20T23:59:00Z", "session" : "HIVER" },
+  { "type" : "ABANDON",    "date" : "2027-03-05T23:59:00Z", "session" : "HIVER" },
+  { "type" : "ANNULATION", "date" : "2027-09-08T23:59:00Z", "session" : "AUTOMNE" },
+  { "type" : "AJOUT",      "date" : "2027-09-15T23:59:00Z", "session" : "AUTOMNE" },
+  { "type" : "ABANDON",    "date" : "2027-11-05T23:59:00Z", "session" : "AUTOMNE" }
+]

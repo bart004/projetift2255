@@ -1,0 +1,6 @@
+[
+  { "matricule" : "E1001", "statut" : "REGULIER", "coursSuivis" : ["IFT1015", "IFT1025"],
+    "interets" : ["génie logiciel"], "codeProgramme" : "INFO" },
+  { "matricule" : "E1002", "statut" : "ECHANGE", "coursSuivis" : [],
+    "interets" : ["mathématiques"], "codeProgramme" : "INFO" }
+]

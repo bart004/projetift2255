@@ -1,0 +1,18 @@
+[
+  { "id" : "IFT1015", "titre" : "Programmation 1", "type" : "COURS", "statut" : "OUVERT",
+    "source" : "3;AUTOMNE,HIVER;;1:480-600,3:480-540;true" },
+  { "id" : "IFT1025", "titre" : "Programmation 2", "type" : "COURS", "statut" : "OUVERT",
+    "source" : "3;AUTOMNE,HIVER;IFT1015;2:600-720,4:600-660;true" },
+  { "id" : "IFT2015", "titre" : "Structures de données", "type" : "COURS", "statut" : "OUVERT",
+    "source" : "3;AUTOMNE,HIVER;IFT1025;1:540-660,3:540-600;true" },
+  { "id" : "IFT2255", "titre" : "Génie logiciel", "type" : "COURS", "statut" : "OUVERT",
+    "source" : "3;AUTOMNE;IFT1025;3:780-900,5:780-840;true" },
+  { "id" : "IFT3913", "titre" : "Qualité du logiciel et métriques", "type" : "COURS", "statut" : "COMPLET",
+    "source" : "3;HIVER;IFT2255;2:780-900;true" },
+  { "id" : "MAT1978", "titre" : "Algèbre linéaire", "type" : "COURS", "statut" : "OUVERT",
+    "source" : "3;AUTOMNE,HIVER;;5:480-660;false" },
+  { "id" : "MAT1400", "titre" : "Calcul 1", "type" : "COURS", "statut" : "OUVERT",
+    "source" : "3;AUTOMNE,HIVER;;2:900-1020,4:900-960;false" },
+  { "id" : "STG3000", "titre" : "Stage en entreprise", "type" : "STAGE", "statut" : "A_VENIR",
+    "source" : "" }
+]

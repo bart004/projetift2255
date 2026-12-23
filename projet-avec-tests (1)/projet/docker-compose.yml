@@ -1,0 +1,12 @@
+# Docker Desktop : ouvrir ce dossier (ou « docker compose run --rm planification »)
+# stdin_open + tty = équivalent de « docker run -it » : le menu interactif fonctionne.
+services:
+  planification:
+    build: .
+    image: planification:latest
+    stdin_open: true
+    tty: true
+    volumes:
+      - planif-data:/data
+volumes:
+  planif-data:

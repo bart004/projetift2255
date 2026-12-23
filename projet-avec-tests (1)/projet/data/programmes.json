@@ -1,0 +1,12 @@
+[
+  {
+    "code" : "INFO",
+    "nom" : "Baccalauréat en informatique",
+    "creditsMinParSession" : 12,
+    "creditsMaxRegulier" : 18,
+    "creditsMaxEchange" : 15,
+    "coursReconnuMin" : 1,
+    "source" : "Fondements;2;IFT1015,IFT1025,IFT2015|Mathématiques;1;MAT1978,MAT1400",
+    "aValider" : false
+  }
+]

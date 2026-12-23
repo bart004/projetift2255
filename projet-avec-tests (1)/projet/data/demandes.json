@@ -1,0 +1,10 @@
+[
+  { "id" : "D-0001", "matricule" : "E1001", "creeLe" : "2026-11-02T14:00:00Z", "echeance" : "2026-11-03T14:00:00Z",
+    "statut" : "ACCEPTEE", "motifDeRefus" : null, "estRelance" : false },
+  { "id" : "D-0002", "matricule" : "E1001", "creeLe" : "2026-11-20T09:30:00Z", "echeance" : "2026-11-20T09:30:00Z",
+    "statut" : "REFUSEE", "motifDeRefus" : "Chevauchement entre IFT1015 et IFT2015", "estRelance" : false },
+  { "id" : "D-0003", "matricule" : "E1001", "creeLe" : "2026-12-01T10:00:00Z", "echeance" : "2026-12-02T10:00:00Z",
+    "statut" : "EXPIREE", "motifDeRefus" : null, "estRelance" : true },
+  { "id" : "D-0004", "matricule" : "E1002", "creeLe" : "2026-12-10T16:00:00Z", "echeance" : "2026-12-11T16:00:00Z",
+    "statut" : "EN_ATTENTE", "motifDeRefus" : null, "estRelance" : false }
+]

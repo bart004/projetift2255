@@ -1,0 +1,13 @@
+
+    [{
+      "id" : "exampleId",
+    "creeLe" : "1/1/1976",
+    "echeance": "1/1/1976",
+    "statut" : "EXPIREE",
+    "motifDeRefus" : "exampleMotif",
+    "estRelance" : "false"
+      }
+      ]
+
+
+

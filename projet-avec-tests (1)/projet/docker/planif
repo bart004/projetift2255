@@ -1,0 +1,3 @@
+#!/bin/sh
+# Commande « planif » : lance l'application (ex. planif cours chercher logiciel).
+exec java -cp "${APP_CLASSES:-/app/classes}" App.Main "$@"
